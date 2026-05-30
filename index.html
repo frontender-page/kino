@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Премиум Кинотеатр NeonFlex</title>
+    <style>
+        :root {
+            --bg-main: #0a0b10;
+            --bg-card: rgba(20, 22, 37, 0.6);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --accent-neon: #00f2fe;
+            --accent-purple: #4facfe;
+            --text-main: #ffffff;
+            --text-secondary: #8a8d9b;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: #222533; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-purple); }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Декоративные размытые фоны (Blur) */
+        .bg-glow {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(79, 172, 254, 0.15) 0%, transparent 70%);
+            top: -100px;
+            left: -100px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        header {
+            width: 100%;
+            max-width: 1200px;
+            padding: 40px 20px 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0 0 10px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-neon));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        /* Сложная адаптивная сетка */
+        main {
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        /* Продвинутая карточка фильма */
+        .movie-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(0, 242, 254, 0.4);
+            box-shadow: 0 15px 35px rgba(0, 242, 254, 0.1);
+        }
+
+        .image-wrapper {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+        }
+
+        .movie-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .movie-card:hover .movie-img {
+            transform: scale(1.08);
+        }
+
+        /* Тэг поверх картинки */
+        .badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent-neon);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+        }
+
+        .card-content {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .movie-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin: 0 0 12px 0;
+            line-height: 1.3;
+        }
+
+        .movie-descr {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 20px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .movie-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.85rem;
+        }
+
+        .meta-item {
+            color: var(--text-secondary);
+        }
+
+        .meta-item strong {
+            display: block;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            margin-top: 2px;
+        }
+
+        /* Секция вывода билетов */
+        .ticket-section {
+            width: 100%;
+            max-width: 700px;
+            padding: 0 20px 60px;
+            box-sizing: border-box;
+            display: none;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 40px 0 10px;
+            text-align: center;
+        }
+
+        /* Прогрессивный дизайн билета (Билетная перфорация) */
+        .ticket-wrapper {
+            position: relative;
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.3));
+            animation: slideUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ticket {
+            background: #ffffff;
+            color: #111217;
+            border-radius: 16px;
+            display: flex;
+            overflow: hidden;
+            min-height: 180px;
+            position: relative;
+        }
+
+        /* Вырезы по бокам (эффект оторванного билета) */
+        .ticket::before, .ticket::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-main);
+            border-radius: 50%;
+            z-index: 2;
+        }
+        .ticket::before { left: -10px; transform: translateY(-50%); }
+        .ticket::after { right: -10px; transform: translateY(-50%); }
+
+        .ticket-main {
+            flex: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 2px dashed #e2e8f0;
+        }
+
+        .ticket-tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #718096;
+            font-weight: 700;
+        }
+
+        .tick-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin: 5px 0 15px;
+            color: #0a0b10;
+        }
+
+        .tick-info-row {
+            display: flex;
+            gap: 30px;
+        }
+
+        .tick-info-block font {
+            display: block;
+            font-size: 0.75rem;
+            color: #718096;
+            text-transform: uppercase;
+        }
+
+        .tick-info-block span {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        /* Правая часть билета (Контроль/QR) */
+        .ticket-right {
+            width: 160px;
+            background: #f8fafc;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .qr-box img {
+            width: 100px;
+            height: 100px;
+            display: block;
+        }
+
+        .ticket-barcode {
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #4a5568;
+            margin-top: 5px;
+        }
+
+        /* Кнопка */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-neon));
+            border: none;
+            color: #fff;
+            padding: 16px 32px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(79, 172, 254, 0.5);
+        }
+
+        /* Адаптивность для мобильных устройств */
+        @media (max-width: 600px) {
+            .ticket {
+                flex-direction: column;
+            }
+            .ticket::before, .ticket::after {
+                top: auto;
+                left: 50%;
+                width: 20px;
+                height: 20px;
+            }
+            .ticket::before { top: -10px; left: calc(50% - 10px); transform: none; }
+            .ticket::after { bottom: -10px; right: auto; left: calc(50% - 10px); transform: none; }
+            .ticket-main {
+                border-right: none;
+                border-bottom: 2px dashed #e2e8f0;
+                padding-bottom: 30px;
+            }
+            .ticket-right {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    <header>
+        <h1>Премиум Кинотеатр</h1>
+        <p>Выберите фильм для генерации электронных билетов</p>
+    </header>
+
+    <main>
+        <div class="movie-card" onclick="selectMovie('Остров проклятых', '17:00', '138 мин.', 'Психологический детектив Мартина Скорсезе')">
+            <div class="image-wrapper">
+                <span class="badge">Триллер</span>
+                <img class="movie-img" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80" alt="Остров">
+            </div>
+            <div class="card-content">
+                <h3 class="movie-title">Остров проклятых</h3>
+                <p class="movie-descr">Шедевр с Леонардо Ди Каприо. Атмосферный остров, скрывающий мрачные тайны засекреченной клиники.</p>
+                <div class="movie-meta-grid">
+                    <div class="meta-item">Время: <strong>17:00</strong></div>
+                    <div class="meta-item">Продолжительность: <strong>138 мин.</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="movie-card" onclick="selectMovie('Солнцестояние', '17:00', '147 мин.', 'Эстетический арт-хоррор Ари Астера')">
+            <div class="image-wrapper">
+                <span class="badge">Драма</span>
+                <img class="movie-img" src="https://images.unsplash.com/photo-1533616688419-b7a585564566?auto=format&fit=crop&w=600&q=80" alt="Солнцестояние">
+            </div>
+            <div class="card-content">
+                <h3 class="movie-title">Солнцестояние</h3>
+                <p class="movie-descr">Безупречный визуальный стиль. Праздник летнего солнцестояния в шведской общине оборачивается ритуальным кошмаром под ярким солнцем.</p>
+                <div class="movie-meta-grid">
+                    <div class="meta-item">Время: <strong>17:00</strong></div>
+                    <div class="meta-item">Продолжительность: <strong>147 мин.</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="movie-card" onclick="selectMovie('Реликвия', '17:00', '89 мин.', 'Атмосферный мистический триллер')">
+            <div class="image-wrapper">
+                <span class="badge">Детектив</span>
+                <img class="movie-img" src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=600&q=80" alt="Реликвия">
+            </div>
+            <div class="card-content">
+                <h3 class="movie-title">Реликвия</h3>
+                <p class="movie-descr">Глубокая семейная драма в обертке хоррора. Три поколения женщин сталкиваются с невидимым увяданием их родового гнезда.</p>
+                <div class="movie-meta-grid">
+                    <div class="meta-item">Время: <strong>17:00</strong></div>
+                    <div class="meta-item">Продолжительность: <strong>89 мин.</strong></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="ticket-section" id="ticket-section">
+        <h2 class="section-title">Ваш электронный билет</h2>
+        <div id="tickets-container" style="display: flex; flex-direction: column; gap: 20px;"></div>
+        <div class="btn-container">
+            <button id="friend-btn" class="action-btn" onclick="generateFriendTicket()">Создать билет для друга</button>
+        </div>
+    </div>
+
+    <script>
+        let currentMovie = {};
+
+        function selectMovie(title, time, duration, details) {
+            currentMovie = { title, time, duration, details };
+            
+            const container = document.getElementById('tickets-container');
+            container.innerHTML = '';
+            document.getElementById('ticket-section').style.display = 'flex';
+            document.getElementById('friend-btn').style.display = 'block';
+
+            // Прокрутка к блоку с билетом
+            setTimeout(() => {
+                document.getElementById('ticket-section').scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+
+            container.innerHTML = createTicketHTML(title, time, duration, details, "Ряд 1", "Место 2");
+        }
+
+        function generateFriendTicket() {
+            const container = document.getElementById('tickets-container');
+            const friendTicketHtml = createTicketHTML(
+                currentMovie.title, 
+                currentMovie.time, 
+                currentMovie.duration, 
+                currentMovie.details, 
+                "Ряд 1", 
+                "Место 3"
+            );
+            
+            container.insertAdjacentHTML('beforeend', friendTicketHtml);
+            document.getElementById('friend-btn').style.display = 'none';
+        }
+
+        function createTicketHTML(title, time, duration, details, row, seat) {
+            const qrText = encodeURIComponent(`TICKET:${title}|${time}|${row}|${seat}`);
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${qrText}`;
+
+            return `
+                <div class="ticket-wrapper">
+                    <div class="ticket">
+                        <div class="ticket-main">
+                            <div>
+                                <div class="ticket-tag">Кинобилет / Электронный</div>
+                                <div class="tick-title">${title}</div>
+                            </div>
+                            <div class="tick-info-row">
+                                <div class="tick-info-block">
+                                    <font>Время</font>
+                                    <span>${time}</span>
+                                </div>
+                                <div class="tick-info-block">
+                                    <font>Зал</font>
+                                    <span>IMAX Laser</span>
+                                </div>
+                                <div class="tick-info-block">
+                                    <font>Место</font>
+                                    <span>${row}, ${seat}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ticket-right">
+                            <div class="qr-box">
+                                <img src="${qrUrl}" alt="QR">
+                            </div>
+                            <div class="ticket-barcode">||||| | ||</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
